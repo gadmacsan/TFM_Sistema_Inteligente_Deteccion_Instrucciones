@@ -1,3 +1,18 @@
+x-flink-common: &flink-common
+  image: tfm-flink:1.20
+  profiles: ["flink"]
+  volumes:
+    - ./flink/jobs:/opt/job/jobs:ro
+    - ./schema_v1.py:/opt/job/schema_v1.py:ro
+    - ./models:/opt/job/models:ro
+  environment:
+    PYTHONPATH: /opt/job
+    FLINK_PROPERTIES: |
+      jobmanager.rpc.address: jobmanager
+      taskmanager.numberOfTaskSlots: 2
+      python.client.executable: python3
+      python.executable: python3
+
 services:
   kafka:
     image: apache/kafka:latest
@@ -16,3 +31,57 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  # --- Flink (opcional): docker compose --profile flink up -d --build ---
+  jobmanager:
+    <<: *flink-common
+    build: ./flink
+    container_name: flink-jobmanager
+    command: jobmanager
+    ports:
+      - "8081:8081"   # Web UI de Flink
+    depends_on:
+      - kafka
+
+  taskmanager:
+    <<: *flink-common
+    container_name: flink-taskmanager
+    command: taskmanager
+    depends_on:
+      - jobmanager
+
+  # --- Monitorizacion (opcional): docker compose --profile monitor up -d --build ---
+  exporter:
+    profiles: ["monitor"]
+    build: ./monitor
+    container_name: hotpath-exporter
+    command: ["--bootstrap-servers", "kafka:19092"]
+    depends_on:
+      - kafka
+
+  prometheus:
+    profiles: ["monitor"]
+    image: prom/prometheus:v2.55.1
+    container_name: hotpath-prometheus
+    volumes:
+      - ./monitor/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - exporter
+
+  grafana:
+    profiles: ["monitor"]
+    image: grafana/grafana:11.3.0
+    container_name: hotpath-grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitor/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitor/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
