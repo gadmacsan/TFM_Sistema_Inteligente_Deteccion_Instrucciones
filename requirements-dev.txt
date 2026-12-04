@@ -1,0 +1,13 @@
+# Tests, herramientas y scripts de evaluacion (sin Jupyter).
+# Instalar:  pip install -r requirements-dev.txt     Ejecutar:  python -m pytest
+-r requirements.txt
+pandas
+numpy
+scikit-learn
+skl2onnx
+onnx
+onnxruntime
+prometheus-client
+jsonschema
+pytest
+pyyaml
