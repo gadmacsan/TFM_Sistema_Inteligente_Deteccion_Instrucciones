@@ -1,0 +1,70 @@
+{
+  "csv": "Friday-16-02-2018_TrafficForML_CICFlowMeter.csv",
+  "report_load": {
+    "rows": 1048575,
+    "missing_features": [],
+    "year": 2018,
+    "labels": {
+      "DoS Hulk": 461912,
+      "BENIGN": 446772,
+      "DoS Slowhttptest": 139890,
+      "Label": 1
+    }
+  },
+  "report_clean": {
+    "rows_in": 1048575,
+    "rows_out": 591901,
+    "removed": 456674,
+    "rare_classes": []
+  },
+  "multiclass": {
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.7596812599925162,
+        "recall": 1.0,
+        "f1": 0.8634305283170965,
+        "support": 446647
+      },
+      "DoS GoldenEye": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "DoS Hulk": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145199
+      },
+      "DoS Slowhttptest": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 55
+      },
+      "DoS slowloris": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "macro": {
+      "precision": 0.2532270866641721,
+      "recall": 0.3333333333333333,
+      "f1": 0.28781017610569887
+    },
+    "n": 591901
+  },
+  "binary": {
+    "precision": 1.0,
+    "recall": 0.02726947278560315,
+    "f1": 0.053091177160473145,
+    "fpr": 0.0,
+    "tp": 3961,
+    "fp": 0,
+    "fn": 141293,
+    "tn": 446647
+  }
+}
