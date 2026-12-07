@@ -32,14 +32,25 @@ def common_args(description):
     p.add_argument("--startup", choices=["earliest-offset", "latest-offset"], default="earliest-offset")
     p.add_argument("--window-s", type=int, default=5, help="Tamano de la ventana en segundos")
     p.add_argument("--watermark-s", type=int, default=2, help="Desorden tolerado en ingest/event")
+    p.add_argument("--bundle-ms", type=int, default=5,
+                   help="Espera maxima (ms) del operador Python antes de enviar un lote de eventos al UDF. "
+                        "El valor por defecto de PyFlink es 1000 y anade hasta 1 s de latencia")
+    p.add_argument("--bundle-size", type=int, default=100,
+                   help="Eventos maximos por lote hacia el UDF de Python (por defecto de PyFlink: 100000)")
     p.add_argument("--no-wait", action="store_true",
                    help="No bloquear el cliente tras enviar el job (usar con 'flink run -d')")
     return p
 
 
-def make_env(parallelism=1):
+def make_env(parallelism=1, bundle_ms=5, bundle_size=100):
     t_env = TableEnvironment.create(EnvironmentSettings.in_streaming_mode())
     t_env.get_config().set("parallelism.default", str(parallelism))
+    # Latencia: PyFlink agrupa los eventos antes de enviarlos al proceso Python del UDF y, por defecto,
+    # espera hasta 1000 ms o 100000 eventos. Con tasas de cientos de eventos por segundo eso hace que
+    # casi todos esperen del orden de un segundo. Se reducen ambos limites y el buffer de red.
+    t_env.get_config().set("python.fn-execution.bundle.time", str(bundle_ms))
+    t_env.get_config().set("python.fn-execution.bundle.size", str(bundle_size))
+    t_env.get_config().set("execution.buffer-timeout", "5 ms")
     # UTC en toda la sesion: coincide con timestamp_ms (UTC) y evita desfases por zona horaria
     t_env.get_config().set("table.local-time-zone", "UTC")
     return t_env

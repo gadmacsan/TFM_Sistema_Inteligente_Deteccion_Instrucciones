@@ -1,7 +1,5 @@
 # Flink: Hot Path en streaming
 
-> **Frase para memorizar:** *Kafka guarda, Flink calcula, ONNX decide, Grafana enseña.*
-
 ## Qué hay aquí
 
 | Fichero | Qué hace |

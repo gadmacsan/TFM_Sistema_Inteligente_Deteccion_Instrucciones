@@ -82,7 +82,7 @@ def main():
     p.add_argument("--out-topic", default="predictions")
     args, _ = p.parse_known_args()
 
-    t_env = make_env()
+    t_env = make_env(bundle_ms=args.bundle_ms, bundle_size=args.bundle_size)
     create_source(t_env, args)
 
     result_type = DataTypes.ROW([
